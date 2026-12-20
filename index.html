@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MaKaDiMi · Descargas</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:4vw 6vw 80px;background:radial-gradient(ellipse at 80% 20%,#22345e,transparent 45%),#090b16;color:#f7f8ff;font:16px/1.5 system-ui}header,section,.links,article{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header{font-size:21px;font-weight:800}header a{margin-left:auto;font-size:15px}a{color:#88f3df;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:clamp(42px,7vw,84px);letter-spacing:-.065em;line-height:1.02;margin:16px 0 26px}small{color:#8af9db;letter-spacing:.15em;font-weight:700}main{padding:72px 0 40px;position:relative}svg{position:absolute;width:36%;right:0;top:16%;transform:rotate(-12deg);z-index:-1}section{align-items:stretch;margin-top:48px}article{flex:1 1 280px;background:#171b30;border-radius:22px;padding:24px;display:grid;gap:8px}h2,p{margin:0}p,span{color:#bec6de}article a{background:#8bf2d9;color:#081729;border-radius:30px;text-align:center;padding:13px;font-weight:750;margin-top:12px}article+article a{background:#c5b7ff}.links{padding:20px 0;border-bottom:1px solid #34394e;justify-content:space-between}summary{cursor:pointer}footer{margin-top:40px;color:#a7b0c8}@media(max-width:650px){svg{opacity:.24;width:60%}main{padding-top:50px}}
+</style>
+<header><img src="asset/rpc/base.png" width="42" alt="">MaKaDiMi<a href="#historial">Versiones ↓</a></header>
+<main><svg viewBox="0 0 320 240" aria-hidden="true"><defs><linearGradient id="g"><stop stop-color="#65f5d5"/><stop offset="1" stop-color="#9682ff"/></linearGradient></defs><path stroke="url(#g)" stroke-width="15" stroke-linecap="round" d="M12 112v16M39 85v70M66 55v130M93 88v64M120 108v24M147 60v120M174 14v212M201 52v136M228 92v56M255 76v88M282 100v40M309 114v12"/></svg>
+<small>CENTRO DE DESCARGAS</small><h1>Tu música.<br>A tu ritmo.</h1><p>Elige tu dispositivo y descarga la última versión estable.</p>
+<section><article><h2>Android</h2><span>APK · ARM64</span><a id="android" href="https://github.com/kaspercito/MaKaDiMi-Descargas/releases">Ver APK disponibles</a></article>
+<article><h2>Windows</h2><span>Instalador · x64</span><a id="windows" href="https://github.com/kaspercito/MaKaDiMi-Descargas/releases">Ver instaladores</a></article></section></main>
+<h2 id="historial">Historial de versiones</h2><div id="list" aria-live="polite"></div>
+<footer><a href="https://github.com/kaspercito/MaKaDiMi-Descargas/releases">Todas las descargas y código fuente ↗</a><p>MaKaDiMi · GPLv3 · Basado en SimpMusic</p></footer>
+<script>
+const repo='kaspercito/MaKaDiMi-Descargas',list=document.querySelector('#list'),seen=new Set()
+async function load(){
+ const res=await fetch('https://api.github.com/repos/'+repo+'/releases?per_page=50')
+ if(!res.ok)throw Error()
+ for(const release of (await res.json()).filter(r=>!r.draft&&!r.prerelease&&/^v\d+\.\d+\.\d+$/.test(r.tag_name)).sort((a,b)=>b.tag_name.localeCompare(a.tag_name,'en',{numeric:true}))){
+ const tag=release.tag_name,row=document.createElement('div');row.className='links';row.textContent=tag
+ for(const [id,name,label] of [['android','MaKaDiMi-'+tag+'-arm64.apk','APK'],['windows','MaKaDiMi-Setup.exe','EXE'],['source','MaKaDiMi-'+tag+'-source.zip','Código fuente']]){
+ const url='https://github.com/'+repo+'/releases/download/'+tag+'/'+name
+ const asset=release.assets.find(a=>a.browser_download_url===url&&a.state==='uploaded'&&a.size>0)
+ if(!asset)continue
+ const a=document.createElement('a');a.href=url;a.textContent=label+' · '+(asset.size/1048576).toFixed(1)+' MB';row.append(a)
+ if(id!=='source'&&!seen.has(id)){seen.add(id);const b=document.getElementById(id);b.href=url;b.textContent='Descargar '+label+' · '+tag}
+ }
+ if(row.children.length)list.append(row)
+ }
+ if(!list.children.length)list.textContent='Aún no hay versiones publicadas.'
+}
+load().catch(()=>list.textContent='No se pudo cargar el historial. Abre las descargas en GitHub.')
+</script></html>
