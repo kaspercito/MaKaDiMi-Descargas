@@ -8,7 +8,7 @@ button{font:inherit;border:0;cursor:pointer}button:disabled{opacity:.6;cursor:wa
 <section><article><h2>Android</h2><span>APK · ARM64</span><button id="android" disabled>Buscando versión…</button></article>
 <article><h2>Windows</h2><span>Rust · x64 · Música local y en línea desde 2.6.7</span><button id="windows" disabled>Buscando versión…</button></article></section><p id="state" role="status">Comprobando descargas…</p></main>
 <h2 id="historial">Historial de versiones</h2><div id="list" aria-live="polite"></div>
-<footer><a href="https://github.com/kaspercito/MaKaDiMi-Descargas/releases">Todas las descargas y código fuente ↗</a><p>MaKaDiMi · GPLv3 · Basado en SimpMusic</p></footer>
+<footer><a href="https://github.com/kaspercito/MaKaDiMi-Descargas/releases">Historial de versiones ↗</a><p>MaKaDiMi · Basado en SimpMusic</p></footer>
 <script>
 const repo='kaspercito/MaKaDiMi-Descargas',list=document.querySelector('#list'),statusLine=document.querySelector('#state')
 const platforms=['android','windows']
@@ -17,7 +17,7 @@ function catalog(releases){
  const selected={}, rows=[]
  for(const release of releases.filter(r=>!r.draft&&!r.prerelease&&/^v\d+\.\d+\.\d+$/.test(r.tag_name)).sort((a,b)=>b.tag_name.localeCompare(a.tag_name,'en',{numeric:true}))){
  const tag=release.tag_name, links=[]
- for(const [id,name,label] of [['android','MaKaDiMi-'+tag+'-arm64.apk','APK'],['windows','MaKaDiMi-Windows.exe','Rust x64'],['source','MaKaDiMi-'+tag+'-source.zip','Código fuente']]){
+ for(const [id,name,label] of [['android','MaKaDiMi-'+tag+'-arm64.apk','APK'],['windows','MaKaDiMi-Windows.exe','Rust x64']]){
  const url='https://github.com/'+repo+'/releases/download/'+tag+'/'+name
  const asset=release.assets.find(a=>a.browser_download_url===url&&a.state==='uploaded'&&a.size>0)
  if(!asset)continue
