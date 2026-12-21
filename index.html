@@ -6,8 +6,8 @@ button{font:inherit;border:0;cursor:pointer}button:disabled{opacity:.6;cursor:wa
 <main><svg viewBox="0 0 320 240" aria-hidden="true"><defs><linearGradient id="g"><stop stop-color="#65f5d5"/><stop offset="1" stop-color="#9682ff"/></linearGradient></defs><path stroke="url(#g)" stroke-width="15" stroke-linecap="round" d="M12 112v16M39 85v70M66 55v130M93 88v64M120 108v24M147 60v120M174 14v212M201 52v136M228 92v56M255 76v88M282 100v40M309 114v12"/></svg>
 <small>CENTRO DE DESCARGAS</small><h1>Tu música.<br>A tu ritmo.</h1><p>Elige tu dispositivo y descarga la última versión estable.</p>
 <section><article><h2>Android</h2><span>APK · ARM64</span><button id="android" disabled>Buscando versión…</button></article>
-<article><h2>Windows</h2><span>Instalador · x64</span><button id="windows" disabled>Buscando versión…</button></article></section><p id="state" role="status">Comprobando descargas…</p></main>
-<aside id="native" hidden><h2>MaKaDiMi Native · Experimental</h2><p>Para música local en Windows. No incluye el catálogo en línea, cuentas ni DJ.</p><a id="preview">Descargar prueba de Rust</a></aside><h2 id="historial">Historial de versiones</h2><div id="list" aria-live="polite"></div>
+<article><h2>Windows</h2><span>Rust · x64 · Música local</span><button id="windows" disabled>Buscando versión…</button></article></section><p id="state" role="status">Comprobando descargas…</p></main>
+<aside id="classic" hidden><h2>Windows clásico</h2><p>Para usar tu cuenta, el catálogo en línea, DJ MaKa y la conexión con Android.</p><a id="compat">Descargar edición clásica</a></aside><h2 id="historial">Historial de versiones</h2><div id="list" aria-live="polite"></div>
 <footer><a href="https://github.com/kaspercito/MaKaDiMi-Descargas/releases">Todas las descargas y código fuente ↗</a><p>MaKaDiMi · GPLv3 · Basado en SimpMusic</p></footer>
 <script>
 const repo='kaspercito/MaKaDiMi-Descargas',list=document.querySelector('#list'),statusLine=document.querySelector('#state')
@@ -17,7 +17,7 @@ function catalog(releases){
  const selected={}, rows=[]
  for(const release of releases.filter(r=>!r.draft&&!r.prerelease&&/^v\d+\.\d+\.\d+$/.test(r.tag_name)).sort((a,b)=>b.tag_name.localeCompare(a.tag_name,'en',{numeric:true}))){
  const tag=release.tag_name, links=[]
- for(const [id,name,label] of [['android','MaKaDiMi-'+tag+'-arm64.apk','APK'],['windows','MaKaDiMi-Setup.exe','EXE'],['source','MaKaDiMi-'+tag+'-source.zip','Código fuente']]){
+ for(const [id,name,label] of [['android','MaKaDiMi-'+tag+'-arm64.apk','APK'],['windows','MaKaDiMi-Windows.exe','Rust x64'],['classic','MaKaDiMi-Setup.exe','Clásica'],['source','MaKaDiMi-'+tag+'-source.zip','Código fuente']]){
  const url='https://github.com/'+repo+'/releases/download/'+tag+'/'+name
  const asset=release.assets.find(a=>a.browser_download_url===url&&a.state==='uploaded'&&a.size>0)
  if(!asset)continue
@@ -33,10 +33,11 @@ async function load(){
  const res=await fetch('https://api.github.com/repos/'+repo+'/releases?per_page=100',{cache:'no-store',signal:AbortSignal.timeout(10000)})
  if(!res.ok)throw Error()
  const releases=await res.json()
- const trial=releases.find(r=>!r.draft&&r.prerelease&&/^native-v\d+\.\d+\.\d+$/.test(r.tag_name)&&r.assets.some(a=>a.state==='uploaded'&&a.size>0&&a.browser_download_url==='https://github.com/'+repo+'/releases/download/'+r.tag_name+'/MaKaDiMi-Native-Setup.exe'))
- document.getElementById('native').hidden=!trial
- if(trial)document.getElementById('preview').href='https://github.com/'+repo+'/releases/download/'+trial.tag_name+'/MaKaDiMi-Native-Setup.exe'
- return catalog(releases)
+ const result=catalog(releases)
+ const classic=result.selected.classic
+ document.getElementById('classic').hidden=!classic
+ if(classic)document.getElementById('compat').href=classic.url
+ return result
 }
 async function refresh(id){
  for(const key of platforms)button(key).disabled=true
